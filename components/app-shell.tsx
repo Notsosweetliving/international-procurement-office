@@ -28,49 +28,53 @@ export function AppShell({
   children,
   profile,
   email,
+  authenticated,
 }: {
   children: React.ReactNode;
   profile: CompanyProfile | null;
-  email: string;
+  email?: string;
+  authenticated: boolean;
 }) {
   const label = profile?.name || email;
+  const guestDestination = (path: string) => `/login?next=${encodeURIComponent(path)}`;
   return (
-    <CompanyProfileProvider initialProfile={profile}>
+    <CompanyProfileProvider initialProfile={profile} authenticated={authenticated}>
       <div className="app-shell">
         <aside className="sidebar">
           <Brand />
           <nav>
             {nav.map(([i, l, h]) => (
-              <Link href={h} key={h}>
+              <Link href={!authenticated && (h === "/saved" || h === "/company") ? guestDestination(h) : h} key={h}>
                 <Icon name={i} />
                 <span>{l}</span>
               </Link>
             ))}
           </nav>
           <div className="sidebar-foot">
+            {!authenticated ? <div className="guest-auth-links"><Link href="/login">Sign In</Link><Link href="/signup">Create Account</Link></div> : null}
+            {authenticated ? <>
             <Link href="/settings">
               <Icon name="settings" />
               <span>Settings</span>
             </Link>
             <div className="account">
-              <span>{label.slice(0, 2).toUpperCase()}</span>
+              <span>{label?.slice(0, 2).toUpperCase()}</span>
               <div>
                 <strong>{label}</strong>
                 <small>Private workspace</small>
               </div>
             </div>
+            </> : null}
           </div>
         </aside>
         <div className="mobilebar">
           <Brand />
-          <Link href="/opportunities">
-            <Icon name="search" />
-          </Link>
+          {authenticated ? <Link href="/opportunities" aria-label="Search opportunities"><Icon name="search" /></Link> : <Link className="mobile-sign-in" href="/login">Sign In</Link>}
         </div>
-        <main className="app-main">{children}<SiteFooter authenticated /></main>
+        <main className="app-main">{children}<SiteFooter authenticated={authenticated} /></main>
         <nav className="mobile-nav">
           {nav.map(([i, l, h]) => (
-            <Link href={h} key={h}>
+            <Link href={!authenticated && (h === "/saved" || h === "/company") ? guestDestination(h) : h} key={h}>
               <Icon name={i} />
               <small>{l}</small>
             </Link>

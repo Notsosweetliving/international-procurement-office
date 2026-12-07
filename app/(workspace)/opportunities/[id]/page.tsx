@@ -24,14 +24,21 @@ export async function generateMetadata({
   params,
 }: PageProps<"/opportunities/[id]">): Promise<Metadata> {
   const { id } = await params;
-  return { title: `Opportunity ${id}`, description: "Procurement opportunity in IPO." };
+  const { client } = await getAuthenticatedUser();
+  const opportunity = client ? await getCachedOpportunity(client, id, true).catch(() => null) : null;
+  if (!opportunity) return { title: "Opportunity unavailable", robots: { index: false } };
+  return {
+    title: opportunity.title,
+    description: opportunity.summary.slice(0, 155),
+    alternates: { canonical: `/opportunities/${encodeURIComponent(id)}` },
+  };
 }
 export default async function Detail({
   params,
 }: PageProps<"/opportunities/[id]">) {
   const { id } = await params;
   const auth = await getAuthenticatedUser();
-  const o = auth.client ? await getCachedOpportunity(auth.client, id).catch(() => null) : null;
+  const o = auth.client ? await getCachedOpportunity(auth.client, id, !auth.user).catch(() => null) : null;
   if (!o) notFound();
   const [saved, persisted, bidWorkspace, profile] =
     auth.client && auth.user
@@ -89,24 +96,24 @@ export default async function Detail({
         </div>
         <SaveOpportunityButton opportunityId={o.id} initialSaved={saved} />
       </header>
-      <div className="ai-note">
+      {auth.user ? <div className="ai-note">
         <b>Deterministic intelligence</b>
         <span>
           Match Scores use your saved company profile and normalized official
           source data. No generative AI is involved.
         </span>
-      </div>
+      </div> : null}
       {persisted ? (
         <div className="persisted-note">
           Analysis available in your private workspace
         </div>
       ) : null}
-      <AiOpportunityIntelligence opportunity={o} available={isAiAvailable()} initialAnalysis={persisted} />
-      <BidWorkspace
+      {auth.user ? <AiOpportunityIntelligence opportunity={o} available={isAiAvailable()} initialAnalysis={persisted} /> : <section className="guest-feature-prompt"><h2>AI tender intelligence</h2><p>Sign in to analyze this tender and keep your results private.</p><Link href={`/login?next=${encodeURIComponent(`/opportunities/${o.id}`)}`}>Sign in to analyze →</Link></section>}
+      {auth.user ? <BidWorkspace
         opportunity={o}
         initial={bidWorkspace}
         matchScore={match?.score ?? null}
-      />
+      /> : <section className="guest-feature-prompt"><h2>Bid workspace</h2><p>Create an account to organize documents and prepare your bid.</p><Link href={`/signup?next=${encodeURIComponent(`/opportunities/${o.id}`)}`}>Create account →</Link></section>}
       <div className="detail-grid">
         <div>
           <Section n="01" title="Notice overview">
@@ -118,7 +125,7 @@ export default async function Detail({
               </p>
             ) : null}
           </Section>
-          <OpportunityMatchDetail opportunity={o} />
+          {auth.user ? <OpportunityMatchDetail opportunity={o} /> : null}
         </div>
         <aside>
           <Side label="IMPORTANT DATES">

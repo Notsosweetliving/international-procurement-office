@@ -1,8 +1,10 @@
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { listSuppliers } from "@/lib/suppliers/repository";
 import { SupplierDirectory } from "@/components/supplier-directory";
+import { redirect } from "next/navigation";
 export default async function Suppliers() {
   const { client, user } = await getAuthenticatedUser();
+  if (!client || !user) redirect("/login?next=%2Fsuppliers");
   let setupRequired = false;
   const suppliers =
     client && user

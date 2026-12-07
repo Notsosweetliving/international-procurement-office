@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useCompanyProfile } from "./use-company-profile";
 export function SaveOpportunityButton({
   opportunityId,
   initialSaved,
@@ -9,17 +11,18 @@ export function SaveOpportunityButton({
   initialSaved?: boolean;
   className?: string;
 }) {
+  const { authenticated } = useCompanyProfile();
   const [saved, setSaved] = useState(initialSaved ?? false);
   const [loading, setLoading] = useState(initialSaved === undefined);
   useEffect(() => {
-    if (initialSaved !== undefined) return;
+    if (!authenticated || initialSaved !== undefined) return;
     fetch(`/api/saved/${encodeURIComponent(opportunityId)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data) setSaved(data.saved);
       })
       .finally(() => setLoading(false));
-  }, [initialSaved, opportunityId]);
+  }, [authenticated, initialSaved, opportunityId]);
   const toggle = async () => {
     if (loading) return;
     setLoading(true);
@@ -30,6 +33,7 @@ export function SaveOpportunityButton({
     if (response.ok) setSaved(!saved);
     setLoading(false);
   };
+  if (!authenticated) return <Link className={`${className} save-button guest-save`} href={`/login?next=${encodeURIComponent(`/opportunities/${opportunityId}`)}`}>Sign in to save</Link>;
   return (
     <button
       type="button"

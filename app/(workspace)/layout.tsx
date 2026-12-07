@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { SupabaseSetup } from "@/components/supabase-setup";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
@@ -11,15 +10,14 @@ export default async function WorkspaceLayout({
 }) {
   const { client, user } = await getAuthenticatedUser();
   if (!client) return <SupabaseSetup />;
-  if (!user) redirect("/login");
-  const profile = await getCompanyProfile(client, user.id).catch((error) => {
+  const profile = user ? await getCompanyProfile(client, user.id).catch((error) => {
     serverLog("warn", "workspace_profile_load_failed", {
       error: error instanceof Error ? error.message : "Unknown profile error",
     });
     return null;
-  });
+  }) : null;
   return (
-    <AppShell profile={profile} email={user.email ?? "Account"}>
+    <AppShell profile={profile} email={user?.email} authenticated={Boolean(user)}>
       {children}
     </AppShell>
   );

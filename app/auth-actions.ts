@@ -4,12 +4,14 @@ import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { validateBetaInvite } from "@/lib/beta/invites";
 import { serverLog } from "@/lib/monitoring/logger";
+import { safeReturnPath } from "@/lib/auth/return-path";
 export type AuthState = { error?: string; message?: string };
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const db = await createClient();
   if (!db) return { error: "Supabase is not configured for this environment." };
   const email = String(form.get("email") ?? "").trim();
   const password = String(form.get("password") ?? "");
+  const next = safeReturnPath(form.get("next"));
   if (!email || password.length < 6)
     return {
       error: "Enter a valid email and a password of at least 6 characters.",
@@ -26,7 +28,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
     });
     return { error: "Sign in is temporarily unavailable. Please try again." };
   }
-  redirect("/dashboard");
+  redirect(next);
 }
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const db = await createClient();
@@ -35,6 +37,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const password = String(form.get("password") ?? "");
   const inviteCode = String(form.get("inviteCode") ?? "").trim();
   const marketingOptIn = form.get("marketingOptIn") === "true";
+  const next = safeReturnPath(form.get("next"));
   if (!email || password.length < 8)
     return {
       error: "Enter a valid email and a password of at least 8 characters.",
@@ -94,7 +97,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   }
   const { data, error } = signup;
   if (error) return { error: error.message };
-  if (data.session) redirect("/onboarding");
+  if (data.session) redirect(next === "/dashboard" ? "/onboarding" : next);
   return { message: "Check your email to confirm your account, then sign in." };
 }
 export async function signOut() {
@@ -108,5 +111,5 @@ export async function signOut() {
       });
     }
   }
-  redirect("/login");
+  redirect("/");
 }

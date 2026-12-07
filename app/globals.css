@@ -563,6 +563,15 @@ button {
   min-height: 100vh;
   background: #fbfbf9;
 }
+.guest-auth-links { display: grid; gap: 8px; padding: 8px 10px 0; }
+.guest-auth-links a { color: var(--navy); font-size: 12px; font-weight: 700; }
+.guest-auth-links a:last-child { border: 1px solid var(--navy); padding: 9px 10px; text-align: center; }
+.mobile-sign-in { font-size: 12px; font-weight: 700; }
+.guest-save { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+.guest-feature-prompt { border: 1px solid var(--line); background: #f5f3ed; padding: 22px; margin: 20px 0; }
+.guest-feature-prompt h2 { margin: 0 0 8px; font-size: 20px; }
+.guest-feature-prompt p { margin: 0 0 10px; }
+.public-feed-link { margin: 18px 0 0; font-size: 13px; font-weight: 700; }
 .mobilebar,
 .mobile-nav {
   display: none;

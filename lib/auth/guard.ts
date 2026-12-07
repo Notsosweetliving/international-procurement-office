@@ -1,9 +1,11 @@
 export const WORKSPACE_PATHS = [
-  "/dashboard",
-  "/opportunities",
   "/saved",
   "/company",
   "/settings",
+  "/saved-searches",
+  "/suppliers",
+  "/onboarding",
+  "/admin",
 ];
 export function isProtectedPath(pathname: string) {
   return WORKSPACE_PATHS.some(

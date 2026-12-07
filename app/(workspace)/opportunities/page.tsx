@@ -82,7 +82,7 @@ async function Results({ q, source, params, visible }: { q: string; source: stri
       sort: params.sort === "closing_soon" ? "deadline" : params.sort === "highest_value" ? "value_desc" : "newest",
       limit: visible,
     }),
-    listSyncStates(auth.client),
+    auth.user ? listSyncStates(auth.client) : Promise.resolve([]),
   ]) : [{ items: [], total: 0 }, []];
   const workspaces =
     auth.client && auth.user
@@ -124,7 +124,7 @@ async function Results({ q, source, params, visible }: { q: string; source: stri
         </div>
         <span>
           {source === "all"
-            ? freshnessLabel(states)
+            ? auth.user ? freshnessLabel(states) : "Public procurement notices"
             : source === "SAM" && result.items.length
               ? `US Federal · ${freshnessLabel(states, "SAM").replace(/^Updated /, "last refreshed ")}`
               : SOURCES.find((x) => x.value === source)?.label}

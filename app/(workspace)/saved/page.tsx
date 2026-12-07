@@ -3,9 +3,10 @@ import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { listSaved } from "@/lib/repositories/saved";
 import { opportunityService } from "@/lib/opportunities/service";
 import type { Opportunity, OpportunitySource } from "@/lib/opportunities/types";
+import { redirect } from "next/navigation";
 export default async function Saved() {
   const { client, user } = await getAuthenticatedUser();
-  if (!client || !user) return null;
+  if (!client || !user) redirect("/login?next=%2Fsaved");
   const rows = await listSaved(client, user.id);
   const items = await Promise.all(
     rows.map(async (row) => {

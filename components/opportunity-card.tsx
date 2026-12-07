@@ -46,8 +46,8 @@ export function OpportunityCard({
             </div>
           ) : (
             <div className="match-pending setup-score">
-              <strong>+</strong>
-              <span>Set up profile</span>
+              <strong>—</strong>
+              <span>Unranked</span>
             </div>
           )}
         </div>

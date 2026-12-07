@@ -79,8 +79,10 @@ export async function searchCachedOpportunities(client: SupabaseClient<Database>
   return { items, total: count ?? items.length };
 }
 
-export async function getCachedOpportunity(client: SupabaseClient<Database>, id: string) {
-  const { data, error } = await client.from("procurement_opportunities").select("*").eq("source_opportunity_id", id).maybeSingle();
+export async function getCachedOpportunity(client: SupabaseClient<Database>, id: string, activeOnly = false) {
+  let query = client.from("procurement_opportunities").select("*").eq("source_opportunity_id", id);
+  if (activeOnly) query = query.eq("is_active", true);
+  const { data, error } = await query.maybeSingle();
   if (error) throw error;
   return data ? cacheRowToOpportunity(data) : null;
 }

@@ -16,11 +16,13 @@ test("primary navigation contains exactly the four requested destinations", () =
   assert.equal((navBlock.match(/^  \[/gm) ?? []).length, 4);
 });
 
-test("homepage includes institutional source, workflow and independence language", () => {
+test("homepage opens the institutional procurement workspace", () => {
   const home = readFileSync("app/page.tsx", "utf8");
+  const dashboard = readFileSync("app/(workspace)/dashboard/page.tsx", "utf8");
   const chrome = readFileSync("components/site-chrome.tsx", "utf8");
-  for (const copy of ["GLOBAL PROCUREMENT INTELLIGENCE", "Find the government", "Open workspace", "OFFICIAL PROCUREMENT SOURCES", "EU", "UK Government", "US Federal", "PROCUREMENT INTELLIGENCE", "Discover", "Qualify", "Analyse", "Pursue"])
-    assert.match(home.toUpperCase(), new RegExp(copy.toUpperCase()));
+  assert.match(home, /<WorkspaceLayout>[\s\S]*<Dashboard \/>/);
+  assert.match(dashboard, /Latest opportunities/);
+  assert.match(dashboard, /Explore and filter all opportunities/);
   assert.match(chrome, /not affiliated with or endorsed by any\s+government agency/i);
 });
 

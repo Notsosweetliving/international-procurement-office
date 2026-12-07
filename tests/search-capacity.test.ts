@@ -64,7 +64,7 @@ test("presentation polish is auth-aware, centered and emoji-free", () => {
   const home = readFileSync("app/page.tsx", "utf8");
   const auth = readFileSync("app/v05.css", "utf8");
   const detail = readFileSync("app/(workspace)/opportunities/[id]/page.tsx", "utf8");
-  assert.match(home, /user \? "Open workspace" : "Login \/ Sign up"/);
+  assert.match(home, /<WorkspaceLayout>/);
   assert.match(auth, /\.auth-identity[\s\S]*justify-items: center/);
   assert.match(detail, /Open official notice/);
   assert.doesNotMatch(detail, /↗|emoji/);

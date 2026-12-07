@@ -11,10 +11,11 @@ test("institutional chrome uses a globe, support links and careful independence 
   assert.doesNotMatch(chrome, /🇺🇸|🇬🇧|🇪🇺/);
 });
 
-test("homepage uses the shared footer and supplies auth-aware Settings state", () => {
+test("public homepage uses the workspace shell and its auth-aware footer", () => {
   const home = readFileSync("app/page.tsx", "utf8");
-  assert.match(home, /<SiteFooter authenticated=\{Boolean\(user\)\} \/>/);
-  assert.match(home, /user \? "Open workspace" : "Login \/ Sign up"/);
+  const shell = readFileSync("components/app-shell.tsx", "utf8");
+  assert.match(home, /<WorkspaceLayout>/);
+  assert.match(shell, /<SiteFooter authenticated=\{authenticated\} \/>/);
 });
 
 test("language selector is accessible, English-only, and contains no flags", () => {

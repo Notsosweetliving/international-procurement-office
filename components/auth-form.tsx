@@ -7,10 +7,12 @@ export function AuthForm({
   mode,
   betaInviteRequired = false,
   initialError,
+  next = "/dashboard",
 }: {
   mode: "login" | "signup";
   betaInviteRequired?: boolean;
   initialError?: string;
+  next?: string;
 }) {
   const action = mode === "login" ? signIn : signUp;
   const [state, formAction, pending] = useActionState<AuthState, FormData>(
@@ -31,6 +33,8 @@ export function AuthForm({
             : "Start a secure International Procurement Office workspace for your company."}
         </p>
         <form action={formAction}>
+          <input type="hidden" name="next" value={next} />
+          {next !== "/dashboard" ? <p className="auth-context">Sign in to use this private feature. You will return to your chosen page afterward.</p> : null}
           <label>
             Email address
             <input name="email" type="email" autoComplete="email" required />
@@ -79,11 +83,11 @@ export function AuthForm({
         <small>
           {mode === "login" ? (
             <>
-              New to IPO? <Link href="/signup">Create an account</Link>
+              New to IPO? <Link href={`/signup?next=${encodeURIComponent(next)}`}>Create an account</Link>
             </>
           ) : (
             <>
-              Already have an account? <Link href="/login">Sign in</Link>
+              Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link>
             </>
           )}
         </small>

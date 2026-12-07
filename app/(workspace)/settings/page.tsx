@@ -8,9 +8,10 @@ import { DeleteAccountButton } from "@/components/delete-account-button";
 import { BillingButton } from "@/components/billing-button";
 import { PasswordUpdate } from "@/components/password-update";
 import { updateMarketingConsent } from "@/app/settings-actions";
+import { redirect } from "next/navigation";
 export default async function Settings() {
   const { client, user } = await getAuthenticatedUser();
-  if (!client || !user) return null;
+  if (!client || !user) redirect("/login?next=%2Fsettings");
   const profile = await getCompanyProfile(client, user.id);
   const { data: accountProfile } = await client
     .from("profiles")

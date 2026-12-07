@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | International Procurement Office",
   },
   description:
-    "AI-powered procurement intelligence for discovering, qualifying and pursuing public-sector opportunities across global markets.",
+    "Search public procurement opportunities across international markets. Browse official tenders, deadlines and contract values without an account.",
   applicationName: "International Procurement Office",
   openGraph: {
     title: "International Procurement Office — Global Procurement Intelligence",

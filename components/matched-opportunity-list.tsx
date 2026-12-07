@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Opportunity } from "@/lib/opportunities/types";
 import { calculateOpportunityMatch } from "@/lib/matching/engine";
@@ -47,22 +46,6 @@ export function MatchedOpportunityList({
   }, [ranked, minScore, sort, mode, profile]);
   if (!ready)
     return <div className="state-card">Preparing opportunity rankings…</div>;
-  if (mode === "dashboard" && !profile)
-    return (
-      <div className="profile-cta">
-        <div>
-          <span className="section-label">PERSONALISED MATCHING</span>
-          <h2>Set up your company profile</h2>
-          <p>
-            Tell IPO what your company supplies so we can rank opportunities for
-            you.
-          </p>
-        </div>
-        <Link className="black-button" href="/company">
-          Create company profile
-        </Link>
-      </div>
-    );
   return (
     <>
       {mode === "results" ? (

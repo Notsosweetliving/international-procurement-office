@@ -1,8 +1,10 @@
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { listSavedSearches } from "@/lib/saved-searches/repository";
 import { SavedSearchManager } from "@/components/saved-search-manager";
+import { redirect } from "next/navigation";
 export default async function SavedSearches() {
   const { client, user } = await getAuthenticatedUser();
+  if (!client || !user) redirect("/login?next=%2Fsaved-searches");
   let setupRequired = false;
   const rows =
     client && user
