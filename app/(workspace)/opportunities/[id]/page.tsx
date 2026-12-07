@@ -128,6 +128,10 @@ export default async function Detail({
               </p>
             ) : null}
           </Section>
+          {demoMode() ? <Section n="02" title="Illustrative eligibility requirements">
+            <p>{o.eligibility}</p>
+            {o.requirements.map((requirement) => <p key={requirement.id}><b>{requirement.title}:</b> {requirement.detail}</p>)}
+          </Section> : null}
           {auth.user && !demoMode() ? <OpportunityMatchDetail opportunity={o} /> : null}
         </div>
         <aside>
