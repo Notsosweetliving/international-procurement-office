@@ -5,12 +5,10 @@ import { signIn, signUp, type AuthState } from "@/app/auth-actions";
 import { Brand } from "./app-shell";
 export function AuthForm({
   mode,
-  betaInviteRequired = false,
   initialError,
   next = "/dashboard",
 }: {
   mode: "login" | "signup";
-  betaInviteRequired?: boolean;
   initialError?: string;
   next?: string;
 }) {
@@ -39,12 +37,6 @@ export function AuthForm({
             Email address
             <input name="email" type="email" autoComplete="email" required />
           </label>
-          {mode === "signup" && betaInviteRequired ? (
-            <label>
-              Beta invitation code
-              <input name="inviteCode" autoComplete="off" required />
-            </label>
-          ) : null}
           <label>
             Password
             <input
@@ -54,6 +46,7 @@ export function AuthForm({
                 mode === "login" ? "current-password" : "new-password"
               }
               minLength={mode === "login" ? 6 : 8}
+              maxLength={mode === "login" ? undefined : 128}
               required
             />
           </label>

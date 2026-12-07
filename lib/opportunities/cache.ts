@@ -4,7 +4,9 @@ import type { OpportunitySearchParams, OpportunitySearchResult } from "./provide
 import type { Opportunity, OpportunitySource } from "./types";
 
 export type CacheRow = Database["public"]["Tables"]["procurement_opportunities"]["Row"];
+export type PublicCacheRow = Database["public"]["Views"]["public_procurement_opportunities"]["Row"];
 export type SyncState = Database["public"]["Tables"]["procurement_source_sync_state"]["Row"];
+export type FreshnessState = Pick<SyncState, "source" | "last_success_at">;
 
 export function opportunityToCacheRow(opportunity: Opportunity, now = new Date()) {
   const seen = now.toISOString();
@@ -36,7 +38,7 @@ export function opportunityToCacheRow(opportunity: Opportunity, now = new Date()
 
 const object = (value: Json | null) => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, Json | undefined> : {};
 const strings = (value: Json | undefined) => Array.isArray(value) ? value.filter((x): x is string => typeof x === "string") : [];
-export function cacheRowToOpportunity(row: CacheRow): Opportunity {
+export function cacheRowToOpportunity(row: CacheRow | PublicCacheRow): Opportunity {
   const metadata = object(row.source_metadata), codes = object(row.classification_codes);
   return {
     id: row.source_opportunity_id,
@@ -60,9 +62,15 @@ export function cacheRowToOpportunity(row: CacheRow): Opportunity {
   };
 }
 
-export async function searchCachedOpportunities(client: SupabaseClient<Database>, params: OpportunitySearchParams = {}): Promise<OpportunitySearchResult> {
+const missingPublicView = (error: { code?: string; message?: string }) =>
+  error.code === "42P01" || error.code === "PGRST205" ||
+  Boolean(error.message?.includes("public_procurement_opportunities") && error.message?.includes("schema cache"));
+
+export async function searchCachedOpportunities(client: SupabaseClient<Database>, params: OpportunitySearchParams = {}, authenticated = false): Promise<OpportunitySearchResult> {
+  const search = async (table: "public_procurement_opportunities" | "procurement_opportunities") => {
   const limit = Math.min(200, Math.max(1, params.limit ?? 20));
-  let query = client.from("procurement_opportunities").select("*", { count: "exact" }).eq("is_active", true);
+  // Both relations expose the fields used below; the view omits operational columns.
+  let query = client.from(table as "procurement_opportunities").select("*", { count: "exact" }).eq("is_active", true);
   if (params.query?.trim()) query = query.textSearch("search_vector", params.query.trim(), { config: "english", type: "websearch" });
   if (params.sources?.length) query = query.in("source", params.sources.filter((x) => x !== "mock"));
   if (params.countries?.length) query = query.in("procurement_country", params.countries);
@@ -77,23 +85,40 @@ export async function searchCachedOpportunities(client: SupabaseClient<Database>
   if (error) throw error;
   const items = (data ?? []).map(cacheRowToOpportunity);
   return { items, total: count ?? items.length };
+  };
+  try {
+    return await search("public_procurement_opportunities");
+  } catch (error) {
+    if (!error || typeof error !== "object" || !missingPublicView(error)) throw error;
+    if (authenticated) return search("procurement_opportunities");
+    return { items: [], total: 0, error: "Public procurement access awaits a database update." };
+  }
 }
 
-export async function getCachedOpportunity(client: SupabaseClient<Database>, id: string, activeOnly = false) {
-  let query = client.from("procurement_opportunities").select("*").eq("source_opportunity_id", id);
-  if (activeOnly) query = query.eq("is_active", true);
-  const { data, error } = await query.maybeSingle();
-  if (error) throw error;
-  return data ? cacheRowToOpportunity(data) : null;
+export async function getCachedOpportunity(client: SupabaseClient<Database>, id: string, authenticated = false) {
+  const get = async (table: "public_procurement_opportunities" | "procurement_opportunities") => {
+    const { data, error } = await client.from(table as "procurement_opportunities").select("*").eq("source_opportunity_id", id).eq("is_active", true).maybeSingle();
+    if (error) throw error;
+    return data ? cacheRowToOpportunity(data) : null;
+  };
+  try {
+    return await get("public_procurement_opportunities");
+  } catch (error) {
+    if (!error || typeof error !== "object" || !missingPublicView(error)) throw error;
+    return authenticated ? get("procurement_opportunities") : null;
+  }
 }
 
 export async function listSyncStates(client: SupabaseClient<Database>) {
-  const { data, error } = await client.from("procurement_source_sync_state").select("*").order("source");
-  if (error) throw error;
-  return data ?? [];
+  const { data, error } = await client.from("public_procurement_freshness").select("*").order("source");
+  if (!error) return data ?? [];
+  if (!missingPublicView(error)) throw error;
+  const legacy = await client.from("procurement_source_sync_state").select("source,last_success_at").order("source");
+  if (legacy.error) throw legacy.error;
+  return legacy.data ?? [];
 }
 
-export function freshnessLabel(states: SyncState[], source?: OpportunitySource) {
+export function freshnessLabel(states: FreshnessState[], source?: OpportunitySource) {
   const relevant = source ? states.filter((x) => x.source === source) : states.filter((x) => ["TED", "UK", "SAM"].includes(x.source));
   const latest = relevant.map((x) => x.last_success_at).filter(Boolean).sort().at(-1);
   if (!latest) return "Procurement data awaiting first refresh";

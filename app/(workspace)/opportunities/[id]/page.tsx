@@ -24,8 +24,8 @@ export async function generateMetadata({
   params,
 }: PageProps<"/opportunities/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const { client } = await getAuthenticatedUser();
-  const opportunity = client ? await getCachedOpportunity(client, id, true).catch(() => null) : null;
+  const { client, user } = await getAuthenticatedUser();
+  const opportunity = client ? await getCachedOpportunity(client, id, Boolean(user)).catch(() => null) : null;
   if (!opportunity) return { title: "Opportunity unavailable", robots: { index: false } };
   return {
     title: opportunity.title,
@@ -38,7 +38,7 @@ export default async function Detail({
 }: PageProps<"/opportunities/[id]">) {
   const { id } = await params;
   const auth = await getAuthenticatedUser();
-  const o = auth.client ? await getCachedOpportunity(auth.client, id, !auth.user).catch(() => null) : null;
+  const o = auth.client ? await getCachedOpportunity(auth.client, id, Boolean(auth.user)).catch(() => null) : null;
   if (!o) notFound();
   const [saved, persisted, bidWorkspace, profile] =
     auth.client && auth.user

@@ -31,7 +31,7 @@ export async function POST(
     );
   if (!user)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const opportunity = await getCachedOpportunity(client, id);
+  const opportunity = await getCachedOpportunity(client, id, true);
   if (!opportunity)
     return NextResponse.json(
       { error: "Opportunity not found." },

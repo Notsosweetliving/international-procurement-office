@@ -13,7 +13,7 @@ export default async function Dashboard() {
   await connection();
   const auth = await getAuthenticatedUser();
   const [result, syncStates] = auth.client ? await Promise.all([
-    searchCachedOpportunities(auth.client, { limit: 200 }),
+    searchCachedOpportunities(auth.client, { limit: 200 }, Boolean(auth.user)),
     auth.user ? listSyncStates(auth.client) : Promise.resolve([]),
   ]) : [{ items: [], total: 0 }, []];
   const profile =
@@ -65,7 +65,7 @@ export default async function Dashboard() {
         </div>
         {!result.items.length ? (
           <div className="state-card">
-            <b>No matching opportunities found.</b>
+            <b>Public procurement data is temporarily delayed.</b>
             <p>
               Check again after the next data refresh.
             </p>

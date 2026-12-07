@@ -256,7 +256,20 @@ export interface Database {
         created_at: string;
       }>;
     };
-    Views: Record<string, never>;
+    Views: {
+      public_procurement_freshness: Row<Pick<
+        Database["public"]["Tables"]["procurement_source_sync_state"]["Row"],
+        "source" | "last_success_at"
+      >>;
+      public_procurement_opportunities: Row<Pick<
+        Database["public"]["Tables"]["procurement_opportunities"]["Row"],
+        "source" | "source_opportunity_id" | "title" | "description" |
+        "buyer_name" | "buyer_country" | "procurement_country" | "category" |
+        "classification_codes" | "estimated_value_min" | "estimated_value_max" |
+        "currency" | "published_at" | "deadline_at" | "procedure_type" |
+        "source_url" | "source_metadata" | "search_vector" | "is_active"
+      >>;
+    };
     Functions: Record<string, never>;
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

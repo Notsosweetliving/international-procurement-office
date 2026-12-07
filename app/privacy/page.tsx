@@ -1,5 +1,6 @@
 import { Brand } from "@/components/app-shell";
 import { OfficialBanner, SiteFooter } from "@/components/site-chrome";
+import Link from "next/link";
 
 const sections = [
   ["Information we handle", "IPO handles account details, company profile information, saved opportunities, bid-workspace and supplier information, uploaded tender documents, and AI analysis records when you use those features."],
@@ -14,5 +15,5 @@ const sections = [
 ] as const;
 
 export default function Privacy() {
-  return <main className="public-info"><OfficialBanner /><header><Brand /><a href="/login">Login / Sign up</a></header><article><span className="section-label">DATA PRACTICES</span><h1>Privacy Policy</h1><p className="muted">This policy describes the data practices of the current International Procurement Office private beta.</p>{sections.map(([title, body]) => <section className="policy-section" key={title}><h2>{title}</h2><p>{body}</p></section>)}</article><SiteFooter /></main>;
+  return <main className="public-info"><OfficialBanner /><header><Brand /><Link href="/opportunities">Explore opportunities</Link></header><article><span className="section-label">DATA PRACTICES</span><h1>Privacy Policy</h1><p className="muted">This policy describes the data practices of the International Procurement Office platform.</p>{sections.map(([title, body]) => <section className="policy-section" key={title}><h2>{title}</h2><p>{body}</p></section>)}</article><SiteFooter /></main>;
 }

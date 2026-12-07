@@ -51,7 +51,7 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     opportunityId = parsed.data.opportunityId;
-    const opportunity = await getCachedOpportunity(client, opportunityId);
+    const opportunity = await getCachedOpportunity(client, opportunityId, true);
     if (!opportunity)
       return NextResponse.json(
         { error: "Opportunity not found." },

@@ -10,7 +10,6 @@ export default async function Signup(props: PageProps<"/signup">) {
     <AuthForm
       mode="signup"
       next={next}
-      betaInviteRequired={process.env.BETA_ACCESS_MODE === "true"}
     />
   );
 }

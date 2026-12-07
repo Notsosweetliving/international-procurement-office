@@ -81,7 +81,7 @@ async function Results({ q, source, params, visible }: { q: string; source: stri
       closingWithinDays,
       sort: params.sort === "closing_soon" ? "deadline" : params.sort === "highest_value" ? "value_desc" : "newest",
       limit: visible,
-    }),
+    }, Boolean(auth.user)),
     auth.user ? listSyncStates(auth.client) : Promise.resolve([]),
   ]) : [{ items: [], total: 0 }, []];
   const workspaces =
@@ -134,9 +134,9 @@ async function Results({ q, source, params, visible }: { q: string; source: stri
         <OpportunityResults initialItems={result.items} total={result.total} query={appendParams.toString()} workspaceStatuses={workspaceStatuses} />
       ) : (
         <div className="state-card">
-          <b>{source === "SAM" ? "US Federal data is temporarily delayed" : "No matching opportunities found."}</b>
+          <b>{source === "SAM" ? "US Federal data is temporarily delayed" : result.error || (!q && source === "all") ? "Public procurement data is temporarily delayed" : "No matching opportunities found."}</b>
           <p>
-            {source === "SAM" ? "Previously cached opportunities will remain available after a successful refresh." : "Try a broader keyword such as software, construction or vehicles."}
+            {source === "SAM" ? "Previously cached opportunities will remain available after a successful refresh." : result.error || (!q && source === "all") ? "Check again after the next data refresh." : "Try a broader keyword such as software, construction or vehicles."}
           </p>
         </div>
       )}

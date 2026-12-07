@@ -56,9 +56,9 @@ export default async function Settings() {
         </Setting>
         <Setting title="PLAN">
           <p>
-            <b>Beta Free</b>
+            <b>Free</b>
             <br />
-            Private beta limits reset monthly.
+            Free plan limits reset monthly.
           </p>
           <ul className="usage-list">
             <li>10 AI analyses</li>

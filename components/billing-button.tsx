@@ -16,8 +16,7 @@ export function BillingButton() {
       {message ? <small className="muted">{message}</small> : null}
       <p>
         <small>
-          Team plan: contact us. Pricing remains placeholder during private
-          beta.
+          Team plan: contact us. Pricing and availability may change.
         </small>
       </p>
     </div>

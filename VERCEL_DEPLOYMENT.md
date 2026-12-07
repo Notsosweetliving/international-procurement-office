@@ -4,13 +4,13 @@ Do not connect either planned custom domain yet. Deploy first to the Vercel-gene
 
 ## Required environment variables
 
-Add these to Vercel for Preview and Production. Secret values must remain server-side.
+For isolated staging, configure Preview and Production with separate Supabase projects. The current Preview has been explicitly authorized to use the production project for this development pass; Preview signups therefore create real production accounts. Secret values must remain server-side.
 
 | Variable                        | Visibility    | Purpose                                                          |
 | ------------------------------- | ------------- | ---------------------------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`      | Browser-safe  | Supabase project URL used by SSR and browser authentication      |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser-safe  | Supabase anonymous key; authorization is enforced by RLS         |
-| `SUPABASE_SERVICE_ROLE_KEY`     | Server secret | Invitations, usage events, admin aggregates and account deletion |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Server secret | Ingestion, usage events, admin aggregates and account deletion    |
 | `OPENAI_API_KEY`                | Server secret | AI tender analysis and questions                                 |
 | `SAM_API_KEY`                   | Server secret | SAM.gov opportunity provider                                     |
 
@@ -21,7 +21,6 @@ Add these to Vercel for Preview and Production. Secret values must remain server
 | Variable                             | Purpose                                                            |
 | ------------------------------------ | ------------------------------------------------------------------ |
 | `OPENAI_MODEL`                       | Override the default server-side OpenAI model                      |
-| `BETA_ACCESS_MODE`                   | Set `true` for invitation-only signup; unset/false for open signup |
 | `ADMIN_EMAILS`                       | Comma-separated trusted emails permitted to access `/admin`        |
 | `STRIPE_SECRET_KEY`                  | Stripe test secret key                                             |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Browser-safe Stripe publishable test key                           |
@@ -43,15 +42,15 @@ Add these to Vercel for Preview and Production. Secret values must remain server
 
 ## Staging checklist
 
-1. Apply all Supabase migrations in timestamp order.
+1. For isolated staging, confirm Preview uses a distinct Supabase project, then apply all migrations in timestamp order. Do not apply V1.1 migrations to production as part of Preview testing.
 2. Verify RLS with two distinct staging users.
 3. Add the Vercel deployment URL to Supabase Site URL and redirect allow-list.
 4. Use Stripe test keys and register the Vercel `/api/billing/webhook` endpoint.
-5. Set `BETA_ACCESS_MODE=true`, create a limited invite through a service-role admin process, and test signup.
+5. Enable open email signup with email confirmation and test registration without an invite. Configure custom SMTP before inviting users outside the Supabase project team.
 6. Test upload, signed document access, export and account deletion using disposable staging data.
 7. Confirm OpenAI, Stripe, SAM and service-role secrets never appear in browser bundles or client-visible responses.
 8. Review source warnings and provider timeouts without repeatedly probing SAM.
-9. Configure monitoring and alert delivery before inviting external beta users.
+9. Configure monitoring and alert delivery before inviting external users.
 
 ## Vercel build settings
 
