@@ -22,7 +22,7 @@ export function AuthForm({
       <div className="auth-card">
         <div className="auth-identity">
           <Brand />
-          <span className="section-label">PRIVATE PROCUREMENT WORKSPACE</span>
+          <span className="section-label">IPO ACCOUNT ACCESS</span>
         </div>
         <h1>{mode === "login" ? "Welcome back" : "Create your workspace"}</h1>
         <p>
