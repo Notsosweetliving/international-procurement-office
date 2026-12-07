@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { listActiveBidWorkspaces } from "@/lib/repositories/bid-workspace";
 import { connection } from "next/server";
+import { demoMode, searchDemoOpportunities } from "@/lib/opportunities/demo";
 
 export const runtime = "nodejs";
 const SOURCES: { value: string; label: string }[] = [
@@ -29,14 +30,14 @@ export default async function Opportunities(
     <div className="page">
       <header className="page-header">
         <div>
-          <div className="eyebrow">GLOBAL PROCUREMENT / OFFICIAL SOURCES</div>
+          <div className="eyebrow">{demoMode() ? "GLOBAL PROCUREMENT / DEMONSTRATION" : "GLOBAL PROCUREMENT / OFFICIAL SOURCES"}</div>
           <h1>Opportunities</h1>
           <p>
-            Search EU, UK and US federal public procurement in one
-            workspace.
+            {demoMode() ? "Explore illustrative procurement opportunities across international markets." : "Search EU, UK and US federal public procurement in one workspace."}
           </p>
         </div>
       </header>
+      {demoMode() ? <p className="auth-context">Demonstration preview — sample procurement opportunities.</p> : null}
       <form className="search-wide source-search" action="/opportunities">
         <Icon name="search" />
         <input
@@ -45,7 +46,7 @@ export default async function Opportunities(
           aria-label="Search opportunities"
           placeholder="Search software, networking, vehicles…"
         />
-        <label>
+        {!demoMode() ? <label>
           <span className="sr-only">Procurement source</span>
           <select name="source" defaultValue={source}>
             {SOURCES.map((x) => (
@@ -54,9 +55,17 @@ export default async function Opportunities(
               </option>
             ))}
           </select>
-        </label>
+        </label> : null}
         <button type="submit">Search</button>
       </form>
+      {demoMode() ? <form className="search-wide source-search" action="/opportunities">
+        <input type="hidden" name="q" value={q} />
+        <label><span className="sr-only">Country</span><select name="countries" defaultValue={typeof params.countries === "string" ? params.countries : ""}><option value="">All countries</option>{["United Kingdom", "France", "Germany", "United States", "Italy", "Netherlands", "Belgium", "Spain", "Switzerland", "Sweden"].map((x) => <option key={x}>{x}</option>)}</select></label>
+        <label><span className="sr-only">Industry</span><select name="categories" defaultValue={typeof params.categories === "string" ? params.categories : ""}><option value="">All industries</option>{["Digital & IT", "Energy", "Transport", "Healthcare", "Logistics", "Construction"].map((x) => <option key={x}>{x}</option>)}</select></label>
+        <label><span className="sr-only">Minimum value</span><select name="minValue" defaultValue={typeof params.minValue === "string" ? params.minValue : ""}><option value="">Any value</option><option value="5000000">5 million+</option><option value="10000000">10 million+</option><option value="25000000">25 million+</option></select></label>
+        <label><span className="sr-only">Sort</span><select name="sort" defaultValue={typeof params.sort === "string" ? params.sort : "newest"}><option value="newest">Newest</option><option value="closing_soon">Closing soon</option><option value="highest_value">Highest value</option></select></label>
+        <button type="submit">Apply filters</button>
+      </form> : null}
       <Suspense fallback={<Loading />}>
         <Results q={q} source={source} params={params} visible={visible} />
       </Suspense>
@@ -69,7 +78,7 @@ async function Results({ q, source, params, visible }: { q: string; source: stri
   await connection();
   const auth = await getAuthenticatedUser();
   const closingWithinDays = numberParam(params.closingWithinDays);
-  const [result, states] = auth.client ? await Promise.all([
+  const [result, states] = demoMode() ? [searchDemoOpportunities({ query: q, countries: listParam(params.countries), categories: listParam(params.categories), minValue: numberParam(params.minValue), maxValue: numberParam(params.maxValue), sort: params.sort === "closing_soon" ? "deadline" : params.sort === "highest_value" ? "value_desc" : "newest", limit: visible }), []] as const : auth.client ? await Promise.all([
     searchCachedOpportunities(auth.client, {
       query: q,
       sources: validSource(source),
@@ -101,7 +110,7 @@ async function Results({ q, source, params, visible }: { q: string; source: stri
   for (const [key, value] of Object.entries(params)) if (typeof value === "string") appendParams.set(key, value);
   return (
     <>
-      <div className="source-pills">
+      {!demoMode() ? <div className="source-pills">
         {SOURCES.map((x) => (
           <a
             className={source === x.value ? "active" : ""}
@@ -112,18 +121,18 @@ async function Results({ q, source, params, visible }: { q: string; source: stri
           </a>
         ))}
         <span className="source-coming-soon">NATO — coming soon</span>
-      </div>
+      </div> : null}
       <div className="results-summary">
         <div>
           <h2>{title}</h2>
           <p>
             {result.items.length
-              ? `${result.total} cached procurement result${result.total === 1 ? "" : "s"}`
+              ? `${result.total} ${demoMode() ? "sample" : "cached procurement"} result${result.total === 1 ? "" : "s"}`
               : "No matching opportunities found"}
           </p>
         </div>
         <span>
-          {source === "all"
+          {demoMode() ? "Demonstration data" : source === "all"
             ? auth.user ? freshnessLabel(states) : "Public procurement notices"
             : source === "SAM" && result.items.length
               ? `US Federal · ${freshnessLabel(states, "SAM").replace(/^Updated /, "last refreshed ")}`
@@ -134,9 +143,9 @@ async function Results({ q, source, params, visible }: { q: string; source: stri
         <OpportunityResults initialItems={result.items} total={result.total} query={appendParams.toString()} workspaceStatuses={workspaceStatuses} />
       ) : (
         <div className="state-card">
-          <b>{source === "SAM" ? "US Federal data is temporarily delayed" : result.error || (!q && source === "all") ? "Public procurement data is temporarily delayed" : "No matching opportunities found."}</b>
+          <b>{demoMode() ? "No matching sample opportunities found." : source === "SAM" ? "US Federal data is temporarily delayed" : result.error || (!q && source === "all") ? "Public procurement data is temporarily delayed" : "No matching opportunities found."}</b>
           <p>
-            {source === "SAM" ? "Previously cached opportunities will remain available after a successful refresh." : result.error || (!q && source === "all") ? "Check again after the next data refresh." : "Try a broader keyword such as software, construction or vehicles."}
+            {demoMode() ? "Try a broader keyword or remove a filter." : source === "SAM" ? "Previously cached opportunities will remain available after a successful refresh." : result.error || (!q && source === "all") ? "Check again after the next data refresh." : "Try a broader keyword such as software, construction or vehicles."}
           </p>
         </div>
       )}

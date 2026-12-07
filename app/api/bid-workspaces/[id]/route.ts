@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { opportunityService } from "@/lib/opportunities/service";
+import { isDemoId } from "@/lib/opportunities/demo";
 import {
   ensureBidWorkspace,
   getBidWorkspace,
@@ -20,6 +21,7 @@ export async function GET(
 ) {
   const { id } = await params,
     { client, user } = await getAuthenticatedUser();
+  if (isDemoId(id)) return NextResponse.json({ error: "Sample opportunities cannot create bid workspaces." }, { status: 404 });
   if (!client)
     return NextResponse.json(
       { error: "Supabase is not configured." },
@@ -37,6 +39,7 @@ export async function POST(
 ) {
   const { id } = await params,
     { client, user } = await getAuthenticatedUser();
+  if (isDemoId(id)) return NextResponse.json({ error: "Sample opportunities cannot create bid workspaces." }, { status: 404 });
   if (!client)
     return NextResponse.json(
       { error: "Supabase is not configured." },

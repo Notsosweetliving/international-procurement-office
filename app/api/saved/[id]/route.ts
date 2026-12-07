@@ -6,11 +6,13 @@ import {
   unsaveOpportunity,
 } from "@/lib/repositories/saved";
 import { opportunityService } from "@/lib/opportunities/service";
+import { isDemoId } from "@/lib/opportunities/demo";
 export async function GET(
   _: Request,
   { params }: RouteContext<"/api/saved/[id]">,
 ) {
   const { id } = await params;
+  if (isDemoId(id)) return NextResponse.json({ error: "Sample opportunities cannot be saved." }, { status: 404 });
   const { client, user } = await getAuthenticatedUser();
   if (!client)
     return NextResponse.json(
@@ -26,6 +28,7 @@ export async function PUT(
   { params }: RouteContext<"/api/saved/[id]">,
 ) {
   const { id } = await params;
+  if (isDemoId(id)) return NextResponse.json({ error: "Sample opportunities cannot be saved." }, { status: 404 });
   const { client, user } = await getAuthenticatedUser();
   if (!client)
     return NextResponse.json(
@@ -48,6 +51,7 @@ export async function DELETE(
   { params }: RouteContext<"/api/saved/[id]">,
 ) {
   const { id } = await params;
+  if (isDemoId(id)) return NextResponse.json({ error: "Sample opportunities cannot be saved." }, { status: 404 });
   const { client, user } = await getAuthenticatedUser();
   if (!client)
     return NextResponse.json(

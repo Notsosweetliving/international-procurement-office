@@ -9,6 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: ["/", "/opportunities", "/dashboard"],
       disallow: ["/api/", "/admin", "/saved", "/saved-searches", "/company", "/suppliers", "/settings", "/onboarding", "/login", "/signup"],
+      ...(process.env.IPO_DEMO_MODE === "true" ? { disallow: ["/opportunities/demo-", "/api/", "/admin", "/saved", "/saved-searches", "/company", "/suppliers", "/settings", "/onboarding", "/login", "/signup"] } : {}),
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   };

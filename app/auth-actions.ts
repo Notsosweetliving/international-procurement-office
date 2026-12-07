@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { serverLog } from "@/lib/monitoring/logger";
 import { safeReturnPath } from "@/lib/auth/return-path";
 import { validRegistrationInput, registrationErrorMessage } from "@/lib/auth/registration";
+import { demoMode } from "@/lib/opportunities/demo";
 export type AuthState = { error?: string; message?: string };
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const db = await createClient();
@@ -30,6 +31,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   redirect(next);
 }
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
+  if (demoMode()) return { error: "Account creation is paused during the demonstration preview." };
   const db = await createClient();
   if (!db) return { error: "Supabase is not configured for this environment." };
   const email = String(form.get("email") ?? "").trim();

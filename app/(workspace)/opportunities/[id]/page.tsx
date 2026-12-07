@@ -19,18 +19,20 @@ import { isSaved } from "@/lib/repositories/saved";
 import { getBidWorkspace } from "@/lib/repositories/bid-workspace";
 import { getCompanyProfile } from "@/lib/repositories/company";
 import { calculateOpportunityMatch } from "@/lib/matching/engine";
+import { demoMode, getDemoOpportunity, isDemoId } from "@/lib/opportunities/demo";
 export const runtime = "nodejs";
 export async function generateMetadata({
   params,
 }: PageProps<"/opportunities/[id]">): Promise<Metadata> {
   const { id } = await params;
   const { client, user } = await getAuthenticatedUser();
-  const opportunity = client ? await getCachedOpportunity(client, id, Boolean(user)).catch(() => null) : null;
+  const opportunity = demoMode() ? getDemoOpportunity(id) : client ? await getCachedOpportunity(client, id, Boolean(user)).catch(() => null) : null;
   if (!opportunity) return { title: "Opportunity unavailable", robots: { index: false } };
   return {
     title: opportunity.title,
     description: opportunity.summary.slice(0, 155),
-    alternates: { canonical: `/opportunities/${encodeURIComponent(id)}` },
+    robots: isDemoId(id) ? { index: false, follow: false } : undefined,
+    alternates: isDemoId(id) ? undefined : { canonical: `/opportunities/${encodeURIComponent(id)}` },
   };
 }
 export default async function Detail({
@@ -38,10 +40,10 @@ export default async function Detail({
 }: PageProps<"/opportunities/[id]">) {
   const { id } = await params;
   const auth = await getAuthenticatedUser();
-  const o = auth.client ? await getCachedOpportunity(auth.client, id, Boolean(auth.user)).catch(() => null) : null;
+  const o = demoMode() ? getDemoOpportunity(id) : auth.client ? await getCachedOpportunity(auth.client, id, Boolean(auth.user)).catch(() => null) : null;
   if (!o) notFound();
   const [saved, persisted, bidWorkspace, profile] =
-    auth.client && auth.user
+    !demoMode() && auth.client && auth.user
       ? await Promise.all([
           isSaved(auth.client, auth.user.id, o.id),
           getPersistedAnalysis(
@@ -70,6 +72,7 @@ export default async function Detail({
         <span>/</span>
         <span>{o.reference}</span>
       </div>
+      {demoMode() ? <p className="auth-context">Demonstration preview — sample procurement opportunities. This is a fictional notice and cannot be applied for.</p> : null}
       <header className="detail-header single">
         <div>
           <div className="eyebrow">
@@ -94,9 +97,9 @@ export default async function Detail({
             ))}
           </div>
         </div>
-        <SaveOpportunityButton opportunityId={o.id} initialSaved={saved} />
+        {!demoMode() ? <SaveOpportunityButton opportunityId={o.id} initialSaved={saved} /> : null}
       </header>
-      {auth.user ? <div className="ai-note">
+      {auth.user && !demoMode() ? <div className="ai-note">
         <b>Deterministic intelligence</b>
         <span>
           Match Scores use your saved company profile and normalized official
@@ -108,8 +111,8 @@ export default async function Detail({
           Analysis available in your private workspace
         </div>
       ) : null}
-      {auth.user ? <AiOpportunityIntelligence opportunity={o} available={isAiAvailable()} initialAnalysis={persisted} /> : <section className="guest-feature-prompt"><h2>AI tender intelligence</h2><p>Sign in to analyze this tender and keep your results private.</p><Link href={`/login?next=${encodeURIComponent(`/opportunities/${o.id}`)}`}>Sign in to analyze →</Link></section>}
-      {auth.user ? <BidWorkspace
+      {demoMode() ? null : auth.user ? <AiOpportunityIntelligence opportunity={o} available={isAiAvailable()} initialAnalysis={persisted} /> : <section className="guest-feature-prompt"><h2>AI tender intelligence</h2><p>Sign in to analyze this tender and keep your results private.</p><Link href={`/login?next=${encodeURIComponent(`/opportunities/${o.id}`)}`}>Sign in to analyze →</Link></section>}
+      {demoMode() ? null : auth.user ? <BidWorkspace
         opportunity={o}
         initial={bidWorkspace}
         matchScore={match?.score ?? null}
@@ -125,7 +128,7 @@ export default async function Detail({
               </p>
             ) : null}
           </Section>
-          {auth.user ? <OpportunityMatchDetail opportunity={o} /> : null}
+          {auth.user && !demoMode() ? <OpportunityMatchDetail opportunity={o} /> : null}
         </div>
         <aside>
           <Side label="IMPORTANT DATES">
@@ -147,7 +150,7 @@ export default async function Detail({
               {o.buyer.country}
             </p>
           </Side>
-          <Side label="ORIGINAL NOTICE" className="original-notice-card">
+          <Side label={demoMode() ? "DEMONSTRATION NOTICE" : "ORIGINAL NOTICE"} className="original-notice-card">
             <p>
               {sourceName(o)} reference {o.reference}
             </p>
@@ -169,7 +172,7 @@ export default async function Detail({
   );
 }
 const sourceName = (o: Opportunity) =>
-  o.source === "UK"
+  o.source === "mock" ? "IPO sample data" : o.source === "UK"
     ? "UK Government"
     : o.source === "SAM"
       ? "US Federal"

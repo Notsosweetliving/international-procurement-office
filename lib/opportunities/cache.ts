@@ -118,7 +118,7 @@ export async function listSyncStates(client: SupabaseClient<Database>) {
   return legacy.data ?? [];
 }
 
-export function freshnessLabel(states: FreshnessState[], source?: OpportunitySource) {
+export function freshnessLabel(states: readonly FreshnessState[], source?: OpportunitySource) {
   const relevant = source ? states.filter((x) => x.source === source) : states.filter((x) => ["TED", "UK", "SAM"].includes(x.source));
   const latest = relevant.map((x) => x.last_success_at).filter(Boolean).sort().at(-1);
   if (!latest) return "Procurement data awaiting first refresh";

@@ -7,12 +7,13 @@ import { profileCompleteness } from "@/lib/company/profile";
 import { getCompanyProfile } from "@/lib/repositories/company";
 import { connection } from "next/server";
 import Link from "next/link";
+import { demoMode, searchDemoOpportunities } from "@/lib/opportunities/demo";
 
 export const runtime = "nodejs";
 export default async function Dashboard() {
   await connection();
   const auth = await getAuthenticatedUser();
-  const [result, syncStates] = auth.client ? await Promise.all([
+  const [result, syncStates] = demoMode() ? [searchDemoOpportunities({ limit: 200 }), []] as const : auth.client ? await Promise.all([
     searchCachedOpportunities(auth.client, { limit: 200 }, Boolean(auth.user)),
     auth.user ? listSyncStates(auth.client) : Promise.resolve([]),
   ]) : [{ items: [], total: 0 }, []];
@@ -28,12 +29,13 @@ export default async function Dashboard() {
           <h1>Intelligence</h1>
           <p>
             {auth.user
-              ? "Official opportunities from multiple jurisdictions ranked against your company profile."
+              ? demoMode() ? "Explore illustrative procurement opportunities across international markets." : "Official opportunities from multiple jurisdictions ranked against your company profile."
               : "Discover public procurement opportunities across international markets."}
           </p>
         </div>
       </header>
-      {auth.user ? (
+      {demoMode() ? <p className="auth-context">Demonstration preview — sample procurement opportunities.</p> : null}
+      {auth.user && !demoMode() ? (
         <DashboardAiSearch available={isAiAvailable()} />
       ) : (
         <form className="search-wide source-search" action="/opportunities">
@@ -57,11 +59,11 @@ export default async function Dashboard() {
         <div className="section-heading">
           <div>
             <span className="section-label">
-              {auth.user ? "PERSONALISED MULTI-SOURCE FEED" : "PUBLIC PROCUREMENT FEED"}
+              {demoMode() ? "DEMONSTRATION PROCUREMENT FEED" : auth.user ? "PERSONALISED MULTI-SOURCE FEED" : "PUBLIC PROCUREMENT FEED"}
             </span>
-            <h2>{auth.user ? "Recommended for you" : "Latest opportunities"}</h2>
+            <h2>{demoMode() ? "Sample opportunities" : auth.user ? "Recommended for you" : "Latest opportunities"}</h2>
           </div>
-          {result.items.length ? <span>{auth.user ? `${freshnessLabel(syncStates)} · ranked from ${result.items.length} notices` : `${result.total} public notices`}</span> : null}
+          {result.items.length ? <span>{demoMode() ? "10 sample opportunities" : auth.user ? `${freshnessLabel(syncStates)} · ranked from ${result.items.length} notices` : `${result.total} public notices`}</span> : null}
         </div>
         {!result.items.length ? (
           <div className="state-card">

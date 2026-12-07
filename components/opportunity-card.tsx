@@ -10,7 +10,9 @@ import { MatchScore } from "./match-score";
 import { Icon } from "./icons";
 import { SaveOpportunityButton } from "./save-opportunity-button";
 const sourceLabel = (source: OpportunitySource | undefined) =>
-  source === "UK"
+  source === "mock"
+    ? "SAMPLE"
+    : source === "UK"
     ? "UK GOV"
     : source === "SAM"
       ? "US FEDERAL"
@@ -99,11 +101,11 @@ export function OpportunityCard({
         </div>
       </Link>
       <div className="card-actions">
-        <SaveOpportunityButton
+        {o.source === "mock" ? <span className="section-label">Sample only</span> : <SaveOpportunityButton
           opportunityId={o.id}
           initialSaved={saved}
           className="card-save"
-        />
+        />}
         <Link
           href={`/opportunities/${o.id}`}
           className="card-arrow-link"
