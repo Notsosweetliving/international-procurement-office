@@ -13,4 +13,4 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media print{.topline,.site-header,.site-footer,.step-list,.checker-actions,.result-actions,.checker-intro,.checker-shell>.notice,.checker-disclaimer,.support-callout{display:none!important}.checker-shell{width:100%;padding:0}.checker-layout{display:block}.checker-card{border:0;box-shadow:none;padding:0}.results-panel{break-inside:avoid}body{color:#000}}
 @media(max-width:760px){.floating-label{position:static;display:inline-flex;align-items:center;margin-top:.5rem;max-width:100%}.hero-visual{width:100%}}
-@media(min-width:1021px) and (max-width:1280px){.header-payment{display:none}}
+@media(min-width:1021px) and (max-width:1280px){.header-payment,.brand-copy small,.topline-inner span:last-child{display:none}}
