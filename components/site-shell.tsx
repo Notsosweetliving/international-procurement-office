@@ -3,9 +3,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { footerLinks, href, primaryLinks, regionName, type Region } from "@/lib/site";
+import { ArrowIcon, BrandMark, FlagIcon } from "./ui-icons";
 
 export function Brand({ region }: { region: Region }) {
-  return <Link className="brand" href={href(region)} aria-label="IPO Group home"><span className="brand-mark" aria-hidden="true"><span>I</span><span>P</span><span>O</span></span><span className="brand-copy"><strong>IPO Group</strong><small>International Portfolio Office</small></span></Link>;
+  return <Link className="brand" href={href(region)} aria-label="IPO Group home"><BrandMark /><span className="brand-copy"><strong>IPO Group</strong><small>International Portfolio Office</small></span></Link>;
 }
 
 export function SiteShell({ region, children }: { region: Region; children: React.ReactNode }) {
@@ -16,7 +17,7 @@ export function SiteShell({ region, children }: { region: Region; children: Reac
   const nav = <>{primaryLinks.map(([label, slug]) => <Link key={slug} href={href(region, slug)} aria-current={pathname === href(region, slug) ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>)}</>;
   return <div className="site-shell">
     <div className="topline"><div className="container topline-inner"><span>Making financial recovery more manageable.</span><span>Public demonstration · No account or payment services are active</span></div></div>
-    <header className="site-header"><div className="container header-inner"><Brand region={region} /><nav className="desktop-nav" aria-label="Primary navigation">{nav}</nav><div className="header-actions"><Link className="header-payment" href={href(region, "make-a-payment")}>Make a Payment</Link><Link className="button button-navy header-account" href={href(region, "manage-your-account")}>My Account</Link><label className="region-choice"><span className="sr-only">Choose country</span><select aria-label="Choose country" value={region} onChange={(event) => { router.push(`/${event.target.value}${suffix}`); }}><option value="uk">UK</option><option value="us">US</option></select></label><button className="menu-toggle" type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} onClick={() => setOpen(!open)}><span /><span /><span /></button></div></div>{open ? <nav className="mobile-nav" aria-label="Mobile navigation">{nav}<Link href={href(region, "make-a-payment")} onClick={() => setOpen(false)}>Make a Payment</Link><Link href={href(region, "manage-your-account")} onClick={() => setOpen(false)}>My Account</Link></nav> : null}</header>
+    <header className="site-header"><div className="container header-inner"><Brand region={region} /><nav className="desktop-nav" aria-label="Primary navigation">{nav}</nav><div className="header-actions"><Link className="header-payment" href={href(region, "make-a-payment")}>Make a Payment</Link><Link className="button button-navy header-account" href={href(region, "manage-your-account")}>My Account</Link><label className="region-choice"><span className="sr-only">Choose country</span><span className="region-choice-flag" aria-hidden="true"><FlagIcon region={region} /><ArrowIcon direction="chevron-down" /></span><select aria-label="Choose country" value={region} onChange={(event) => { router.push(`/${event.target.value}${suffix}`); }}><option value="uk">UK</option><option value="us">US</option></select></label><button className="menu-toggle" type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} onClick={() => setOpen(!open)}><span /><span /><span /></button></div></div>{open ? <nav className="mobile-nav" aria-label="Mobile navigation">{nav}<Link href={href(region, "make-a-payment")} onClick={() => setOpen(false)}>Make a Payment</Link><Link href={href(region, "manage-your-account")} onClick={() => setOpen(false)}>My Account</Link></nav> : null}</header>
     <main id="main-content">{children}</main>
     <footer className="site-footer"><div className="container"><div className="footer-top"><div><Brand region={region} /><p>A clearer, more approachable way to understand financial options. This site is a demonstration of proposed services.</p></div><div><h2>Explore</h2><nav aria-label="Footer navigation">{footerLinks.map(([label, slug]) => <Link key={slug} href={href(region, slug)}>{label}</Link>)}</nav></div><div><h2>Your region</h2><p>Current site: {regionName(region)}</p><Link href={`/uk${suffix}`}>United Kingdom</Link><Link href={`/us${suffix}`}>United States</Link><p className="footer-small">No automatic location redirect.</p></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IPO Group. Provisional brand pending legal review.</span><span>No affiliation with the independent support organisations linked on this site.</span></div></div></footer>
   </div>;
@@ -25,7 +26,7 @@ export function SiteShell({ region, children }: { region: Region; children: Reac
 export function Notice({ children, tone = "blue" }: { children: React.ReactNode; tone?: "blue" | "green" | "amber" }) { return <div className={`notice notice-${tone}`} role="note">{children}</div>; }
 
 export function ServiceCard({ eyebrow, title, body, link, href: destination }: { eyebrow: string; title: string; body: string; link: string; href: string }) {
-  return <Link className="service-card" href={destination}><span className="service-eyebrow">{eyebrow}</span><h3>{title}</h3><p>{body}</p><span className="card-link">{link} <span aria-hidden="true">↗</span></span></Link>;
+  return <Link className="service-card" href={destination}><span className="service-eyebrow">{eyebrow}</span><h3>{title}</h3><p>{body}</p><span className="card-link">{link} <ArrowIcon direction="up-right" /></span></Link>;
 }
 
 export function HeroIllustration() {
