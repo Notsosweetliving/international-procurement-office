@@ -1,35 +1,27 @@
 {
-  "name": "contractos",
-  "version": "0.1.0",
+  "name": "ipo-group-financial-recovery",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint app components lib tests next.config.ts eslint.config.mjs",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
-    "test:sam": "node --experimental-strip-types scripts/test-sam.ts"
+    "test:privacy": "node --test --experimental-strip-types tests/privacy.test.ts"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.12.5",
-    "@supabase/supabase-js": "^2.112.4",
-    "mammoth": "^1.12.2",
     "next": "16.3.3",
-    "openai": "^7.8.0",
-    "pdf-parse": "^2.4.5",
     "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "zod": "^4.5.4"
+    "react-dom": "19.2.8"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.3",
     "prettier": "^3.9.6",
-    "tailwindcss": "^4",
     "typescript": "^5"
   }
 }
